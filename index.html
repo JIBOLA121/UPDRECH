@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f0f4ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        #rechargeCard {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        section, #rechargeCard > div {
+            background: #fff;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+        }
+
+        h1, h2 { font-size: 15px; color: #64748b; margin-bottom: 14px; }
+
+        .d-flex { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+
+        label.d-block { display: block; font-size: 12px; font-weight: 600; color: #94a3b8; margin-bottom: 6px; }
+
+        .form-select, #loadInput {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            color: #1e293b;
+            background: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-select:focus, #loadInput:focus { border-color: #6366f1; }
+
+        #loadInput { margin-bottom: 12px; }
+
+        #myPin { color: #6366f1; font-weight: 700; font-size: 20px; letter-spacing: 2px; }
+
+        #bal { color: #10b981; font-weight: 700; font-size: 22px; }
+
+        button {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-success { background: #6366f1; color: #fff; margin-top: 4px; }
+        .btn-success:hover { background: #4f46e5; }
+
+        section:nth-of-type(2) button { background: #10b981; color: #fff; }
+        section:nth-of-type(2) button:hover { background: #059669; }
+
+        #table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        #thead th { text-align: left; padding: 8px 10px; color: #94a3b8; font-weight: 600; border-bottom: 1.5px solid #e2e8f0; }
+        #tbody td { padding: 10px 10px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+        #tbody tr:last-child td { border-bottom: none; }
+    </style>
+</head>
+<body>
+       <div id="rechargeCard"> 
+    <section>
+        <main class="d-flex">
+            <div>
+                <label class="d-block" for="">Select a Provider</label>
+                <select class="form-select" name="" id="provider">
+                    <option value="">Select a Provider</option>
+                    <option value="MTN">MTN</option>
+                    <option value="Airtel">Airtel</option>
+                    <option value="9mobile">9mobile</option>
+                    <option value="Glo">Glo</option>
+                </select>
+            </div>
+    
+            <div>
+                <label class="d-block" for="">Select Price</label>
+                <select class="form-select" name="" id="amount">
+                    <option value="">Select a Price</option>
+                    <option value="100">100</option>
+                    <option value="200">200</option>
+                    <option value="500">500</option>
+                    <option value="1000">1000</option>
+                </select>
+            </div>
+           
+        </main>
+        <div>
+                <h1> pin: <span id="myPin"> </span></h1>
+            </div>
+        <button onclick="genAirtime()" class="btn btn-success">Generate Airtime</button>
+
+
+    </section>
+
+    <section>
+        <h2>Load Airtime</h2>
+        <input id="loadInput" type="text">
+        <button onclick="loadAirtime()">Load airtime</button>
+    </section>
+
+     <div>
+                <h1>Balance: <span id="bal"> </span></h1>
+            </div>
+
+
+    <section>
+        <h2>All Pins</h2>
+        <table id="table">
+            <thead id="thead">
+                <th>Pin</th>
+                <th>Status</th>
+                <th>Provider</th>
+                <th>Amount</th>
+            </thead>
+            <tbody id="tbody">
+    
+            </tbody>
+        </table>
+    </section>
+</div>
+    
+</body>
+</html>
+<script>
+let cardPin = document.getElementById('myPin')
+let cardProvider = document.getElementById('provider')
+let cardAmount = document.getElementById('amount')
+let balSpan = document.getElementById('bal')
+let providerValue = ''
+let amountValue = ''
+let balance = 0
+let usedPins = new Set()
+
+balSpan.innerHTML = balance
+
+
+function genAirtime() {
+    providerValue = cardProvider.value
+    amountValue = cardAmount.value
+    if (providerValue === '') {
+        alert('Kindly choose valid provider')
+    } else if (amountValue === '') {
+        alert('Choose a valid amount')
+    } else {
+        let pin = ""
+        for (let i = 0; i < 12; i++) {
+            pin += Math.floor(Math.random() * 10)
+        }
+
+        cardPin.innerHTML = pin
+    }
+}
+
+function loadAirtime() {
+    let inputElement = document.getElementById('loadInput').value
+    let currentPin = cardPin.innerHTML.trim()
+
+    if (!currentPin) {
+        alert('Please generate pin')
+        return
+    }
+
+    if (usedPins.has(currentPin)) {
+        alert('This pin has already been used')
+        return
+    }
+
+    if (!inputElement.startsWith('*311*') || !inputElement.endsWith('#') || inputElement.trim().length !== 18) {
+        alert('Invalid loading format')
+    } else if (inputElement !== `*311*${currentPin}#`) {
+        alert('Invalid card')
+    } else {
+        alert(`You have successfully loaded ${providerValue} of ${amountValue} successfully`)
+        balance = balance + Number(amountValue)
+        balSpan.innerHTML = balance
+
+        // Mark pin as used
+        usedPins.add(currentPin)
+
+        // Add row to table
+        let tbody = document.getElementById('tbody')
+        let row = document.createElement('tr')
+        row.innerHTML = `
+            <td>${currentPin}</td>
+            <td>Used</td>
+            <td>${providerValue}</td>
+            <td>${amountValue}</td>
+        `
+        tbody.appendChild(row)
+
+        // Clear pin display so it can't be reused from the UI
+        cardPin.innerHTML = ''
+        document.getElementById('loadInput').value = ''
+    }
+}
+</script>
